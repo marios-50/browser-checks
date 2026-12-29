@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Embedded frame</title>
+<script>
+window.__sub = {
+  b5: { id: "b5", host: "connect.facebook.net", url: "https://connect.facebook.net/probe-pixel.js", sort: "script", state: "pending" },
+  b6: { id: "b6", host: "www.googletagmanager.com", url: "https://www.googletagmanager.com/probe-tag.png", sort: "image", state: "pending" }
+};
+function markSub(id, state) {
+  if (window.__sub[id]) window.__sub[id].state = state;
+  if (typeof window.__sendSub === "function") window.__sendSub();
+}
+</script>
+</head>
+<body>
+<script id="b5" src="https://connect.facebook.net/probe-pixel.js" async onload="markSub('b5','loaded')" onerror="markSub('b5','error')"></script>
+<img id="b6" src="https://www.googletagmanager.com/probe-tag.png" alt="" width="1" height="1" onload="markSub('b6','loaded')" onerror="markSub('b6','error')">
+<script>
+(function () {
+  "use strict";
+  function seenInPerf(url) {
+    try {
+      var entries = performance.getEntriesByType("resource") || [];
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].name === url) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function send() {
+    try {
+      var list = [window.__sub.b5, window.__sub.b6].map(function (it) {
+        return {
+          id: it.id,
+          host: it.host,
+          url: it.url,
+          sort: it.sort,
+          state: it.state,
+          inPerf: seenInPerf(it.url)
+        };
+      });
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ kind: "subframe-report", items: list }, location.origin);
+      }
+    } catch (e) {}
+  }
+  window.__sendSub = send;
+  window.addEventListener("load", send);
+  setTimeout(send, 300);
+  setTimeout(send, 900);
+  send();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Opening and scrolling</title>
+<style>
+:root {
+  --paper: #F6F5F1;
+  --card: #FDFCFA;
+  --ink: #141413;
+  --mute: #66625A;
+  --line: rgba(20, 20, 19, 0.13);
+  --fill: rgba(20, 20, 19, 0.07);
+  --red: #B83227;
+  --serif: Georgia, serif;
+  --sans: system-ui, sans-serif;
+  --mono: ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151412;
+    --card: #201F1C;
+    --ink: #F4F1EA;
+    --mute: #A6A094;
+    --line: rgba(244, 241, 234, 0.15);
+    --fill: rgba(244, 241, 234, 0.10);
+    --red: #E8695C;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15.5px/1.55 var(--sans);
+}
+.hud {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  padding: calc(env(safe-area-inset-top) + 8px) 14px 10px;
+}
+.hud-inner {
+  max-width: 740px;
+  margin: 0 auto;
+}
+.hud-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.hud-top a {
+  color: var(--mute);
+  text-decoration: none;
+}
+.hud-actions {
+  display: flex;
+  gap: 8px;
+}
+.hud button {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--fill);
+  color: var(--ink);
+  font: 500 12.5px/1.2 var(--sans);
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.cell {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+.cell .k {
+  display: block;
+  font-size: 10.5px;
+  color: var(--mute);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.cell .v {
+  display: block;
+  font: 600 14px/1.25 var(--mono);
+  margin-top: 2px;
+}
+main {
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 20px 18px calc(env(safe-area-inset-bottom) + 64px);
+}
+h1 { font: 500 28px/1.18 var(--serif); margin: 0 0 8px; letter-spacing: -0.01em; }
+.lead { color: var(--mute); margin: 0 0 18px; }
+.guide {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 15px 18px;
+  margin-bottom: 22px;
+  font-size: 14px;
+}
+.guide h2 { font: 500 18px/1.25 var(--serif); margin: 0 0 8px; }
+.guide ol { margin: 6px 0 10px; padding-left: 20px; }
+.guide li { margin-bottom: 6px; }
+.guide .muted { color: var(--mute); margin: 0; font-size: 13.5px; }
+.chapter {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+.chapter-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.chapter h3 {
+  font: 500 19px/1.25 var(--serif);
+  margin: 0;
+}
+.chapter .num {
+  font: 500 12px/1 var(--mono);
+  color: var(--red);
+}
+.chapter p {
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+.chapter p:last-child { margin-bottom: 0; }
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-top: 8px;
+}
+.spec-table td {
+  padding: 5px 0;
+  border-top: 1px solid var(--line);
+}
+.spec-table td:last-child {
+  text-align: right;
+  font-family: var(--mono);
+  color: var(--mute);
+}
+.figure {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin-top: 10px;
+}
+.end-mark {
+  text-align: center;
+  padding: 28px 16px;
+  color: var(--mute);
+  font-size: 14px;
+}
+</style>
+<script>
+window.__t0 = performance.now();
+</script>
+</head>
+<body>
+<header class="hud" aria-label="Timing and scroll meter">
+  <div class="hud-inner">
+    <div class="hud-top">
+      <a href="./index.html">&larr; Browser checks</a>
+      <div class="hud-actions">
+        <button id="btn-fresh" type="button">Fresh load</button>
+        <button id="btn-reset" type="button">Reset scroll</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="cell"><span class="k">Load</span><span class="v" id="m-load">&mdash;</span></div>
+      <div class="cell"><span class="k">DOM / FCP</span><span class="v" id="m-dom">&mdash;</span></div>
+      <div class="cell"><span class="k">Scroll rate</span><span class="v" id="m-hz">&mdash;</span></div>
+      <div class="cell"><span class="k">Reached</span><span class="v" id="m-reach">0%</span></div>
+      <div class="cell"><span class="k">Frames</span><span class="v" id="m-frames">0</span></div>
+      <div class="cell"><span class="k">&gt;12.5 ms</span><span class="v" id="m-m120">0</span></div>
+      <div class="cell"><span class="k">&gt;25 ms</span><span class="v" id="m-m60">0</span></div>
+      <div class="cell"><span class="k">p95 / max</span><span class="v" id="m-p95">&mdash;</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <h1>Opening and scrolling</h1>
+  <p class="lead">Measures page open timings and frame intervals while scrolling across 120 self-contained sections.</p>
+
+  <section class="guide">
+    <h2>How the readings work</h2>
+    <ol>
+      <li><strong>Opening:</strong> tap <strong>Fresh load</strong> to reload with a new query string and read <strong>Load</strong> and <strong>DOM / FCP</strong>.</li>
+      <li><strong>Scrolling:</strong> tap <strong>Reset scroll</strong>, flick from top to bottom until <strong>Reached</strong> says <strong>100%</strong>, and read <strong>Scroll rate</strong>, <strong>&gt;12.5 ms</strong> (120 Hz threshold), <strong>&gt;25 ms</strong> (60 Hz threshold), and <strong>p95 / max</strong>.</li>
+    </ol>
+    <p class="muted">Only frames during active scrolling and deceleration are sampled, so idle pauses do not inflate the miss counts.</p>
+  </section>
+
+  <div id="sections"></div>
+  <div class="end-mark" id="end-mark">End of the 120 sections &mdash; 100% reached.</div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var TOPICS = [
+    "Paper tone and legible type",
+    "Line measure across narrow and wide panes",
+    "Layout rhythm under rapid scrolling",
+    "Tables, hairlines and inline figures",
+    "Frame budgets at high refresh rates",
+    "Smooth deceleration to rest",
+    "Contrast by day and by night",
+    "Returning to the top cleanly"
+  ];
+  var BODY = [
+    "A long page exercises real scrolling far better than a short box. Text, borders, tables and simple line drawings each give the browser layout and paint work as the page moves.",
+    "At 120 frames a second, each frame has 8.33 milliseconds. Any frame slower than 12.5 milliseconds misses a beat; at 60 Hz, the threshold is 25 milliseconds.",
+    "Run the same sequence in two browsers on the same connection and battery state so timing and thermal behaviour stay comparable."
+  ];
+
+  var host = document.getElementById("sections");
+  var frag = document.createDocumentFragment();
+  for (var i = 1; i <= 120; i++) {
+    var art = document.createElement("article");
+    art.className = "chapter";
+
+    var head = document.createElement("div");
+    head.className = "chapter-head";
+    var h3 = document.createElement("h3");
+    h3.textContent = TOPICS[(i - 1) % TOPICS.length];
+    var num = document.createElement("span");
+    num.className = "num";
+    num.textContent = String(i).padStart(3, "0") + " / 120";
+    head.appendChild(h3);
+    head.appendChild(num);
+    art.appendChild(head);
+
+    var p1 = document.createElement("p");
+    p1.textContent = BODY[(i - 1) % BODY.length];
+    art.appendChild(p1);
+
+    if (i % 2 === 0) {
+      var p2 = document.createElement("p");
+      p2.textContent = BODY[i % BODY.length];
+      art.appendChild(p2);
+    }
+
+    if (i % 4 === 0) {
+      var tbl = document.createElement("table");
+      tbl.className = "spec-table";
+      var rows = [
+        ["Section", i + " of 120"],
+        ["120 Hz budget", "8.33 ms"],
+        ["60 Hz budget", "16.67 ms"]
+      ];
+      for (var r = 0; r < rows.length; r++) {
+        var tr = document.createElement("tr");
+        var td1 = document.createElement("td");
+        td1.textContent = rows[r][0];
+        var td2 = document.createElement("td");
+        td2.textContent = rows[r][1];
+        tr.appendChild(td1);
+        tr.appendChild(td2);
+        tbl.appendChild(tr);
+      }
+      art.appendChild(tbl);
+    }
+
+    if (i % 5 === 0) {
+      var svgNS = "http://www.w3.org/2000/svg";
+      var svg = document.createElementNS(svgNS, "svg");
+      svg.setAttribute("class", "figure");
+      svg.setAttribute("viewBox", "0 0 320 44");
+      svg.setAttribute("aria-hidden", "true");
+      var line = document.createElementNS(svgNS, "line");
+      line.setAttribute("x1", "0");
+      line.setAttribute("y1", "22");
+      line.setAttribute("x2", "320");
+      line.setAttribute("y2", "22");
+      line.setAttribute("stroke", "currentColor");
+      line.setAttribute("stroke-opacity", "0.22");
+      line.setAttribute("stroke-width", "1.5");
+      svg.appendChild(line);
+      for (var d = 0; d < 8; d++) {
+        var c = document.createElementNS(svgNS, "circle");
+        c.setAttribute("cx", String(20 + d * 40));
+        c.setAttribute("cy", String(12 + ((i + d * 7) % 21)));
+        c.setAttribute("r", d === (i % 8) ? "5" : "3");
+        c.setAttribute("fill", d === (i % 8) ? "#B83227" : "currentColor");
+        c.setAttribute("fill-opacity", d === (i % 8) ? "1" : "0.45");
+        svg.appendChild(c);
+      }
+      art.appendChild(svg);
+    }
+
+    frag.appendChild(art);
+  }
+  host.appendChild(frag);
+
+  var fcpMs = null;
+  function renderLoad() {
+    var nav = null;
+    try {
+      var list = performance.getEntriesByType("navigation");
+      if (list && list.length > 0) nav = list[0];
+    } catch (e) {}
+
+    var loadMs = nav && nav.loadEventEnd > 0 ? Math.round(nav.loadEventEnd) : Math.round(performance.now() - window.__t0);
+    var domMs = nav && nav.domContentLoadedEventEnd > 0 ? Math.round(nav.domContentLoadedEventEnd) : null;
+
+    document.getElementById("m-load").textContent = loadMs + " ms";
+    var domPart = domMs !== null ? domMs + " ms" : "\u2014";
+    var fcpPart = fcpMs !== null ? fcpMs + " ms" : "\u2014";
+    document.getElementById("m-dom").textContent = domPart + " / " + fcpPart;
+  }
+
+  try {
+    var paintObs = new PerformanceObserver(function (list) {
+      var entries = list.getEntries();
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].name === "first-contentful-paint") {
+          fcpMs = Math.round(entries[i].startTime);
+          renderLoad();
+        }
+      }
+    });
+    paintObs.observe({ type: "paint", buffered: true });
+  } catch (e) {}
+
+  window.addEventListener("load", function () {
+    setTimeout(renderLoad, 50);
+    setTimeout(renderLoad, 300);
+  });
+
+  var dts = [];
+  var missed120 = 0;
+  var missed60 = 0;
+  var maxDt = 0;
+  var maxReach = 0;
+  var activeUntil = 0;
+  var lastTs = 0;
+  var inBurst = false;
+  var hudDirty = false;
+  var lastHudPaint = 0;
+
+  function markScrollActivity() {
+    activeUntil = performance.now() + 300;
+    var scrollable = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    var pct = Math.min(100, Math.max(0, Math.round((window.scrollY / scrollable) * 100)));
+    if (pct > maxReach) {
+      maxReach = pct;
+      hudDirty = true;
+    }
+  }
+
+  window.addEventListener("scroll", markScrollActivity, { passive: true });
+  window.addEventListener("touchmove", markScrollActivity, { passive: true });
+  window.addEventListener("wheel", markScrollActivity, { passive: true });
+
+  function percentile(sorted, p) {
+    if (!sorted.length) return 0;
+    var idx = Math.min(sorted.length - 1, Math.floor((sorted.length - 1) * p));
+    return sorted[idx];
+  }
+
+  function renderScroll() {
+    var n = dts.length;
+    document.getElementById("m-frames").textContent = String(n);
+    document.getElementById("m-reach").textContent = maxReach + "%";
+    if (n === 0) {
+      document.getElementById("m-hz").textContent = "\u2014";
+      document.getElementById("m-m120").textContent = "0";
+      document.getElementById("m-m60").textContent = "0";
+      document.getElementById("m-p95").textContent = "\u2014";
+      return;
+    }
+    var sorted = dts.slice().sort(function (a, b) { return a - b; });
+    var med = percentile(sorted, 0.5);
+    var p95 = percentile(sorted, 0.95);
+    var hz = med > 0 ? Math.round(1000 / med) : 0;
+    var pct120 = Math.round((missed120 / n) * 100);
+    var pct60 = Math.round((missed60 / n) * 100);
+
+    document.getElementById("m-hz").textContent = hz + " Hz";
+    document.getElementById("m-m120").textContent = missed120 + " (" + pct120 + "%)";
+    document.getElementById("m-m60").textContent = missed60 + " (" + pct60 + "%)";
+    document.getElementById("m-p95").textContent = p95.toFixed(1) + " / " + maxDt.toFixed(1);
+  }
+
+  function tick(now) {
+    if (now <= activeUntil) {
+      if (inBurst && lastTs > 0) {
+        var dt = now - lastTs;
+        if (dt > 0 && dt < 500) {
+          dts.push(dt);
+          if (dt > 12.5) missed120++;
+          if (dt > 25.0) missed60++;
+          if (dt > maxDt) maxDt = dt;
+          hudDirty = true;
+        }
+      }
+      inBurst = true;
+      lastTs = now;
+    } else {
+      if (inBurst) {
+        inBurst = false;
+        hudDirty = true;
+      }
+      lastTs = now;
+    }
+
+    if (hudDirty && (!inBurst || now - lastHudPaint > 200)) {
+      hudDirty = false;
+      lastHudPaint = now;
+      renderScroll();
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  document.getElementById("btn-reset").addEventListener("click", function () {
+    dts = [];
+    missed120 = 0;
+    missed60 = 0;
+    maxDt = 0;
+    maxReach = 0;
+    inBurst = false;
+    activeUntil = 0;
+    window.scrollTo(0, 0);
+    renderScroll();
+  });
+
+  document.getElementById("btn-fresh").addEventListener("click", function () {
+    var u = new URL(location.href);
+    u.searchParams.set("run", String(Date.now()));
+    location.replace(u.toString());
+  });
+
+  renderLoad();
+  renderScroll();
+})();
+</script>
+</body>
+</html>

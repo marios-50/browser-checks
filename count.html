@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Blocked requests: a count</title>
+<style>
+:root {
+  --paper: #F6F5F1;
+  --card: #FDFCFA;
+  --ink: #141413;
+  --mute: #66625A;
+  --line: rgba(20, 20, 19, 0.13);
+  --fill: rgba(20, 20, 19, 0.07);
+  --red: #B83227;
+  --wash: rgba(184, 50, 39, 0.13);
+  --serif: Georgia, serif;
+  --sans: system-ui, sans-serif;
+  --mono: ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151412;
+    --card: #201F1C;
+    --ink: #F4F1EA;
+    --mute: #A6A094;
+    --line: rgba(244, 241, 234, 0.15);
+    --fill: rgba(244, 241, 234, 0.10);
+    --red: #E8695C;
+    --wash: rgba(216, 64, 47, 0.20);
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15.5px/1.5 var(--sans);
+}
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 56px);
+}
+nav { margin-bottom: 14px; font-size: 14px; }
+nav a { color: var(--mute); text-decoration: none; }
+h1 { font: 500 28px/1.18 var(--serif); margin: 0 0 8px; letter-spacing: -0.01em; }
+.lead { color: var(--mute); margin: 0 0 20px; }
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.metric {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.metric .label {
+  font-size: 12px;
+  color: var(--mute);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.metric .num {
+  font: 500 28px/1.15 var(--serif);
+  margin-top: 4px;
+}
+.metric .sub {
+  font-size: 12.5px;
+  color: var(--mute);
+  margin-top: 4px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+.card h2 {
+  font: 500 19px/1.25 var(--serif);
+  margin: 0 0 10px;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.row:first-of-type { border-top: 0; }
+.host {
+  font-family: var(--mono);
+  font-size: 13px;
+  word-break: break-all;
+}
+.meta {
+  display: block;
+  font-size: 12px;
+  color: var(--mute);
+  margin-top: 2px;
+}
+.pill {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.pill.alert {
+  background: var(--wash);
+  color: var(--red);
+}
+.note {
+  font-size: 13.5px;
+  color: var(--mute);
+  margin-top: 12px;
+}
+.hidden-probe {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+</style>
+<script>
+window.__mainAsks = {
+  b1: { id: "b1", host: "pagead2.googlesyndication.com", url: "https://pagead2.googlesyndication.com/pagead/probe-1.js", where: "this page", sort: "script", state: "pending" },
+  b2: { id: "b2", host: "www.google-analytics.com", url: "https://www.google-analytics.com/probe-analytics.js", where: "this page", sort: "script", state: "pending" },
+  b3: { id: "b3", host: "ad.doubleclick.net", url: "https://ad.doubleclick.net/probe-banner.png", where: "this page", sort: "image", state: "pending" },
+  b4: { id: "b4", host: "sb.scorecardresearch.com", url: "https://sb.scorecardresearch.com/probe-beacon.png", where: "this page", sort: "image", state: "pending" }
+};
+window.__subAsks = {
+  b5: { id: "b5", host: "connect.facebook.net", url: "https://connect.facebook.net/probe-pixel.js", where: "embedded frame", sort: "script", state: "pending", inPerf: false },
+  b6: { id: "b6", host: "www.googletagmanager.com", url: "https://www.googletagmanager.com/probe-tag.png", where: "embedded frame", sort: "image", state: "pending", inPerf: false }
+};
+window.__ordinary = {
+  script: "pending",
+  image: "pending",
+  frame: "pending"
+};
+function markMain(id, state) {
+  if (window.__mainAsks[id]) window.__mainAsks[id].state = state;
+  if (typeof window.__renderCount === "function") window.__renderCount();
+}
+function markOrd(key, state) {
+  window.__ordinary[key] = state;
+  if (typeof window.__renderCount === "function") window.__renderCount();
+}
+</script>
+</head>
+<body>
+<main>
+  <nav><a href="./index.html">&larr; Browser checks</a></nav>
+  <h1>Blocked requests: a count</h1>
+  <p class="lead">This page asks for <strong>6</strong> third-party advert and tracking addresses (4 in this page and 2 inside an embedded frame), plus <strong>3</strong> ordinary same-origin files.</p>
+
+  <section class="summary" aria-label="Count summary">
+    <div class="metric">
+      <div class="label">Third-party requests</div>
+      <div class="num">6</div>
+      <div class="sub">4 here + 2 in frame</div>
+    </div>
+    <div class="metric">
+      <div class="label">Stopped before network</div>
+      <div class="num" id="stopped-num">0 / 6</div>
+      <div class="sub" id="stopped-sub">Checking&hellip;</div>
+    </div>
+    <div class="metric">
+      <div class="label">Ordinary files loaded</div>
+      <div class="num" id="ord-num">0 / 3</div>
+      <div class="sub">Same-origin assets</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>The 6 third-party requests</h2>
+    <div id="blocked-rows"></div>
+  </section>
+
+  <section class="card">
+    <h2>The 3 ordinary files</h2>
+    <div id="ordinary-rows"></div>
+    <p class="note">Each third-party request uses a non-existent path so no third-party script runs even if blocking is off.</p>
+  </section>
+</main>
+
+<script id="b1" src="https://pagead2.googlesyndication.com/pagead/probe-1.js" async onload="markMain('b1','loaded')" onerror="markMain('b1','error')"></script>
+<script id="b2" src="https://www.google-analytics.com/probe-analytics.js" async onload="markMain('b2','loaded')" onerror="markMain('b2','error')"></script>
+<img id="b3" class="hidden-probe" src="https://ad.doubleclick.net/probe-banner.png" alt="" width="1" height="1" onload="markMain('b3','loaded')" onerror="markMain('b3','error')">
+<img id="b4" class="hidden-probe" src="https://sb.scorecardresearch.com/probe-beacon.png" alt="" width="1" height="1" onload="markMain('b4','loaded')" onerror="markMain('b4','error')">
+
+<script id="ok-js" src="./check.js" onload="markOrd('script','loaded')" onerror="markOrd('script','error')"></script>
+<img id="ok-img" class="hidden-probe" src="./swatch.png" alt="" width="1" height="1" onload="markOrd('image','loaded')" onerror="markOrd('image','error')">
+<iframe id="sub" class="hidden-probe" src="./subframe.html" title="Embedded frame" width="1" height="1" onload="markOrd('frame','loaded')" onerror="markOrd('frame','error')"></iframe>
+
+<script>
+(function () {
+  "use strict";
+  function seenInPerf(url) {
+    try {
+      var entries = performance.getEntriesByType("resource") || [];
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].name === url) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function classify(state, inPerf) {
+    if (state === "loaded") return { text: "Loaded", alert: true, stopped: false };
+    if (state === "error" && !inPerf) return { text: "Stopped before network", alert: false, stopped: true };
+    if (state === "error" && inPerf) return { text: "Reached network", alert: true, stopped: false };
+    return { text: "Checking", alert: false, stopped: false };
+  }
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function render() {
+    var all = [
+      window.__mainAsks.b1,
+      window.__mainAsks.b2,
+      window.__mainAsks.b3,
+      window.__mainAsks.b4,
+      window.__subAsks.b5,
+      window.__subAsks.b6
+    ];
+
+    var blockedHost = document.getElementById("blocked-rows");
+    blockedHost.textContent = "";
+    var stopped = 0;
+    var reached = 0;
+
+    for (var i = 0; i < all.length; i++) {
+      var item = all[i];
+      var inPerf = item.where === "this page" ? seenInPerf(item.url) : Boolean(item.inPerf);
+      var status = classify(item.state, inPerf);
+      if (status.stopped) stopped++;
+      else if (status.alert) reached++;
+
+      var row = el("div", "row");
+      var left = el("div");
+      left.appendChild(el("span", "host", item.host));
+      left.appendChild(el("span", "meta", item.where + " \u00b7 " + item.sort));
+      row.appendChild(left);
+      row.appendChild(el("span", status.alert ? "pill alert" : "pill", status.text));
+      blockedHost.appendChild(row);
+    }
+
+    document.getElementById("stopped-num").textContent = stopped + " / 6";
+    document.getElementById("stopped-sub").textContent =
+      stopped === 6 ? "All 6 stopped locally" :
+      reached > 0 ? reached + " reached the network" :
+      "Waiting for requests to settle";
+
+    var ordScriptOk = window.__ordinary.script === "loaded" && window.__plainScriptLoaded === true;
+    var ordImageOk = window.__ordinary.image === "loaded";
+    var ordFrameOk = window.__ordinary.frame === "loaded";
+    var ordCount = (ordScriptOk ? 1 : 0) + (ordImageOk ? 1 : 0) + (ordFrameOk ? 1 : 0);
+    document.getElementById("ord-num").textContent = ordCount + " / 3";
+
+    var ordHost = document.getElementById("ordinary-rows");
+    ordHost.textContent = "";
+    var ordItems = [
+      { name: "./check.js", meta: "same-origin script", ok: ordScriptOk, raw: window.__ordinary.script },
+      { name: "./swatch.png", meta: "same-origin image", ok: ordImageOk, raw: window.__ordinary.image },
+      { name: "./subframe.html", meta: "same-origin embedded frame", ok: ordFrameOk, raw: window.__ordinary.frame }
+    ];
+    for (var j = 0; j < ordItems.length; j++) {
+      var o = ordItems[j];
+      var r = el("div", "row");
+      var l = el("div");
+      l.appendChild(el("span", "host", o.name));
+      l.appendChild(el("span", "meta", o.meta));
+      r.appendChild(l);
+      var label = o.ok ? "Loaded" : (o.raw === "error" ? "Failed" : "Checking");
+      r.appendChild(el("span", o.raw === "error" ? "pill alert" : "pill", label));
+      ordHost.appendChild(r);
+    }
+  }
+
+  window.__renderCount = render;
+
+  window.addEventListener("message", function (ev) {
+    if (ev.origin !== location.origin) return;
+    if (!ev.data || ev.data.kind !== "subframe-report" || !Array.isArray(ev.data.items)) return;
+    for (var i = 0; i < ev.data.items.length; i++) {
+      var it = ev.data.items[i];
+      if (window.__subAsks[it.id]) {
+        window.__subAsks[it.id].state = it.state;
+        window.__subAsks[it.id].inPerf = Boolean(it.inPerf);
+      }
+    }
+    render();
+  });
+
+  window.addEventListener("load", render);
+  setTimeout(render, 400);
+  setTimeout(render, 1100);
+  render();
+})();
+</script>
+</body>
+</html>

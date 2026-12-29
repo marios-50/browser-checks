@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Browser checks</title>
+<style>
+:root {
+  --paper: #F6F5F1;
+  --card: #FDFCFA;
+  --ink: #141413;
+  --mute: #66625A;
+  --line: rgba(20, 20, 19, 0.13);
+  --fill: rgba(20, 20, 19, 0.07);
+  --red: #B83227;
+  --serif: Georgia, serif;
+  --sans: system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151412;
+    --card: #201F1C;
+    --ink: #F4F1EA;
+    --mute: #A6A094;
+    --line: rgba(244, 241, 234, 0.15);
+    --fill: rgba(244, 241, 234, 0.10);
+    --red: #E8695C;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.5 var(--sans);
+}
+main {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 48px);
+}
+h1 {
+  font: 500 32px/1.15 var(--serif);
+  margin: 0 0 12px;
+  letter-spacing: -0.015em;
+}
+p.lead {
+  color: var(--mute);
+  margin: 0 0 28px;
+}
+.list {
+  display: grid;
+  gap: 14px;
+}
+a.card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+a.card:active { background: var(--fill); }
+.card h2 {
+  font: 500 21px/1.25 var(--serif);
+  margin: 0 0 6px;
+}
+.card p {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--mute);
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Browser checks</h1>
+  <p class="lead">Three static pages that measure blocked requests, adverts with a cookie notice and a short film, and page opening and scrolling speed.</p>
+
+  <div class="list">
+    <a class="card" href="./count.html">
+      <h2>Blocked requests: a count</h2>
+      <p>Makes 6 third-party requests (4 in this page and 2 in an embedded frame) plus 3 ordinary local requests, and reports which ones stopped before the network.</p>
+    </a>
+
+    <a class="card" href="./blocking.html">
+      <h2>Adverts, a cookie notice and a film</h2>
+      <p>Includes a pre-roll script, two advert and cookie banner boxes, a visible cookie notice with a Reject all button, four ordinary page elements, and a short muted film.</p>
+    </a>
+
+    <a class="card" href="./speed.html">
+      <h2>Opening and scrolling</h2>
+      <p>Measures page open timings and frame intervals while scrolling across 120 sections.</p>
+    </a>
+  </div>
+</main>
+</body>
+</html>
